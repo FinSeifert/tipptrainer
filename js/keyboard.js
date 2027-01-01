@@ -95,7 +95,32 @@
     return finger === "TH" ? "th" : "f" + finger.slice(1);
   }
 
-  function create(container) {
+  const HOME = {
+    L5: "KeyA", L4: "KeyS", L3: "KeyD", L2: "KeyF",
+    R2: "KeyJ", R3: "KeyK", R4: "KeyL", R5: "Semicolon",
+  };
+
+  const LEGEND = [
+    ["f5", "kleiner Finger", "A · Ö"],
+    ["f4", "Ringfinger", "S · L"],
+    ["f3", "Mittelfinger", "D · K"],
+    ["f2", "Zeigefinger", "F · J"],
+    ["th", "Daumen", "Leertaste"],
+  ];
+
+  function legend() {
+    const el = document.createElement("div");
+    el.className = "kb-legend";
+    el.innerHTML =
+      `<p><span class="tip-demo"></span> Grundstellung: Jeder Finger ruht auf seiner markierten Taste und kehrt nach jedem Anschlag dorthin zurück. ` +
+      `F und J haben fühlbare Rillen. Die Farbe einer Taste zeigt, welcher Finger sie drückt.</p>` +
+      `<ul>${LEGEND.map(([cls, name, keys]) =>
+        `<li><span class="swatch ${cls}"></span>${name} <span class="muted">(${keys})</span></li>`).join("")}</ul>`;
+    return el;
+  }
+
+  /** opts.guide: show resting finger markers and a legend. */
+  function create(container, opts = {}) {
     container.textContent = "";
     container.classList.add("keyboard");
     const els = {};
@@ -131,10 +156,36 @@
       container.appendChild(rowEl);
     }
 
+    // Resting fingers of the home position: one fingertip marker per finger.
+    const tips = {};
+    if (opts.guide) {
+      container.classList.add("guide");
+      for (const finger in HOME) {
+        const tip = document.createElement("span");
+        tip.className = "tip";
+        tip.title = FINGER_NAMES[finger] + " – Ruheposition";
+        els[HOME[finger]].appendChild(tip);
+        tips[finger] = [tip];
+      }
+      // Both thumbs rest on the space bar.
+      tips.TH = ["l", "r"].map((side) => {
+        const tip = document.createElement("span");
+        tip.className = "tip thumb " + side;
+        tip.title = "Daumen – Ruheposition";
+        els.Space.appendChild(tip);
+        return tip;
+      });
+      container.appendChild(legend());
+    }
+
     let marked = [];
     function clearMarks() {
-      for (const el of marked) el.classList.remove("target");
+      for (const el of marked) el.classList.remove("target", "active");
       marked = [];
+    }
+    function mark(el, cls) {
+      el.classList.add(cls);
+      marked.push(el);
     }
 
     return {
@@ -144,11 +195,11 @@
         if (!info) return null;
         for (const code of [info.key.code, info.shiftCode]) {
           const el = code && els[code];
-          if (el) {
-            el.classList.add("target");
-            marked.push(el);
-          }
+          if (el) mark(el, "target");
         }
+        // Show which resting finger has to move (Shift is pressed by the other pinky).
+        for (const t of tips[info.finger] || []) mark(t, "active");
+        if (info.shiftCode) for (const t of tips[info.shiftCode === "ShiftLeft" ? "L5" : "R5"]) mark(t, "active");
         return info;
       },
       clear: clearMarks,

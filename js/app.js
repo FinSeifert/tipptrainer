@@ -29,7 +29,7 @@
   let session = null;
   let lastSpec = null;
 
-  const kbTrain = TT.keyboard.create($("#kb-train"));
+  const kbTrain = TT.keyboard.create($("#kb-train"), { guide: true });
   const kbHeat = TT.keyboard.create($("#kb-heat"));
   const textInner = $("#text-inner");
 

@@ -304,6 +304,55 @@ footer {
   opacity: .6;
 }
 
+/* Resting fingertips of the home position */
+.tip {
+  position: absolute;
+  inset: 5px 14%;
+  border: 2px solid currentColor;
+  border-radius: 50% 50% 42% 42%;
+  opacity: .45;
+  pointer-events: none;
+  transition: opacity .12s, border-color .12s, background .12s;
+}
+.tip.thumb { inset: 5px auto; width: 11%; }
+.tip.thumb.l { left: 30%; }
+.tip.thumb.r { right: 30%; }
+.tip.active {
+  opacity: 1;
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.key.target .tip.active { background: none; }
+
+.kb-legend { margin-top: .9rem; font-size: .9rem; }
+.kb-legend p { margin: 0 0 .5rem; color: var(--muted); text-align: center; }
+.kb-legend ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .4rem 1.2rem;
+}
+.kb-legend li { display: flex; align-items: center; gap: .4rem; }
+.swatch { width: 1rem; height: 1rem; border-radius: 4px; border: 1px solid var(--border); }
+.swatch.f5 { background: var(--f5); }
+.swatch.f4 { background: var(--f4); }
+.swatch.f3 { background: var(--f3); }
+.swatch.f2 { background: var(--f2); }
+.swatch.th { background: var(--th); }
+.tip-demo {
+  display: inline-block;
+  width: 1rem;
+  height: 1.15rem;
+  vertical-align: -3px;
+  border: 2px solid currentColor;
+  border-radius: 50% 50% 42% 42%;
+  opacity: .7;
+}
+.keyboard.no-finger-colors .kb-legend ul { display: none; }
+
 .keyboard:not(.no-finger-colors) .key.f5 { background: var(--f5); }
 .keyboard:not(.no-finger-colors) .key.f4 { background: var(--f4); }
 .keyboard:not(.no-finger-colors) .key.f3 { background: var(--f3); }
