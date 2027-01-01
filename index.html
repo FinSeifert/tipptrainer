@@ -3,10 +3,160 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Zehnfinger-Tipptrainer im Browser – ohne Anmeldung, alle Daten bleiben lokal.">
   <title>tipptrainer</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='6' y='22' width='88' height='56' rx='10' fill='%232f6fed'/%3E%3Cg fill='%23fff'%3E%3Crect x='16' y='32' width='10' height='10' rx='2'/%3E%3Crect x='32' y='32' width='10' height='10' rx='2'/%3E%3Crect x='48' y='32' width='10' height='10' rx='2'/%3E%3Crect x='64' y='32' width='10' height='10' rx='2'/%3E%3Crect x='28' y='56' width='44' height='10' rx='2'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <h1>tipptrainer</h1>
-  <p>Coming soon.</p>
+  <header class="topbar">
+    <div class="brand">tipp<span>trainer</span></div>
+    <nav>
+      <button data-nav="lessons" class="active">Lektionen</button>
+      <button data-nav="stats">Statistik</button>
+      <button data-nav="settings">Einstellungen</button>
+    </nav>
+  </header>
+
+  <main>
+    <p class="touch-note">Für das Training brauchst du eine echte Tastatur.</p>
+
+    <!-- Lesson overview -->
+    <section id="view-lessons" class="view">
+      <div class="hero panel">
+        <div>
+          <h1 id="hero-title">Zehn Finger, blind tippen</h1>
+          <p class="muted">Finger auf die Grundstellung: links <kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>F</kbd>,
+            rechts <kbd>J</kbd><kbd>K</kbd><kbd>L</kbd><kbd>Ö</kbd> – F und J haben fühlbare Markierungen.
+            Schau auf den Bildschirm, nicht auf die Tastatur. Genauigkeit kommt vor Tempo.</p>
+        </div>
+        <button id="hero-start" class="btn primary big"></button>
+      </div>
+
+      <h2>Lektionen</h2>
+      <div id="lesson-grid" class="grid"></div>
+
+      <h2>Weitere Übungen</h2>
+      <div id="extra-grid" class="grid"></div>
+    </section>
+
+    <!-- Training -->
+    <section id="view-training" class="view" hidden>
+      <div class="train-head">
+        <div id="train-title" class="train-title"></div>
+        <div class="live">
+          <div><span id="live-time">0:00</span><small>Restzeit</small></div>
+          <div><span id="live-cpm">0</span><small>Anschläge/min</small></div>
+          <div><span id="live-err">0 %</span><small>Fehler</small></div>
+        </div>
+        <button id="train-pause" class="btn ghost" title="Esc">Pause</button>
+      </div>
+
+      <div class="text-panel panel">
+        <div class="text-window"><div id="text-inner" class="text-inner"></div></div>
+        <div id="pause-overlay" class="overlay" hidden>
+          <p><strong>Pause</strong> – weiter mit einer beliebigen Taste</p>
+          <div class="actions">
+            <button id="pause-resume" class="btn primary">Fortsetzen</button>
+            <button id="pause-finish" class="btn">Beenden und auswerten</button>
+            <button id="pause-discard" class="btn ghost">Verwerfen</button>
+          </div>
+        </div>
+      </div>
+      <p id="start-hint" class="hint">Die Zeit läuft ab dem ersten Anschlag. <kbd>Esc</kbd> pausiert.</p>
+      <p id="finger-hint" class="finger-hint"></p>
+      <div id="kb-train"></div>
+    </section>
+
+    <!-- Result -->
+    <section id="view-result" class="view" hidden>
+      <div class="panel result">
+        <h2 id="res-title"></h2>
+        <p id="res-verdict" class="verdict"></p>
+        <div class="stat-cards">
+          <div class="stat"><span id="res-cpm"></span><small>Anschläge/min</small></div>
+          <div class="stat"><span id="res-err"></span><small>Fehlerquote</small></div>
+          <div class="stat"><span id="res-time"></span><small>Dauer</small></div>
+          <div class="stat"><span id="res-chars"></span><small>Zeichen</small></div>
+        </div>
+        <div id="res-keys" class="res-keys"></div>
+        <div class="actions">
+          <button id="res-again" class="btn primary">Nochmal</button>
+          <button id="res-next" class="btn">Nächste Lektion</button>
+          <button id="res-back" class="btn ghost">Zur Übersicht</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Statistics -->
+    <section id="view-stats" class="view" hidden>
+      <div id="stats-empty" class="panel muted">Noch keine Übungen gespeichert. Leg los – danach siehst du hier deinen Fortschritt.</div>
+      <div id="stats-content">
+        <div id="stats-cards" class="stat-cards"></div>
+        <h2>Tempo-Verlauf</h2>
+        <div class="panel"><div id="stats-chart" class="chart"></div></div>
+        <h2>Fehler je Taste</h2>
+        <p class="muted">Grün: sicher, Rot: häufige Fehler. Fahr mit der Maus über eine Taste für Details.</p>
+        <div class="panel"><div id="kb-heat" class="no-finger-colors"></div></div>
+        <h2>Letzte Übungen</h2>
+        <div class="panel table-wrap">
+          <table class="sessions">
+            <thead><tr><th>Datum</th><th>Übung</th><th>Dauer</th><th>A/min</th><th>Fehler</th></tr></thead>
+            <tbody id="stats-table"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Settings -->
+    <section id="view-settings" class="view" hidden>
+      <div class="panel settings">
+        <label class="row">
+          <span>Dauer einer Übung</span>
+          <select id="set-duration">
+            <option value="60">1 Minute</option>
+            <option value="120">2 Minuten</option>
+            <option value="180">3 Minuten</option>
+            <option value="300">5 Minuten</option>
+            <option value="600">10 Minuten</option>
+          </select>
+        </label>
+        <label class="row">
+          <span>Bei Fehlern anhalten<small>Es geht erst weiter, wenn die richtige Taste gedrückt wird.</small></span>
+          <input type="checkbox" id="set-stop">
+        </label>
+        <label class="row">
+          <span>Bildschirmtastatur anzeigen</span>
+          <input type="checkbox" id="set-keyboard">
+        </label>
+        <label class="row">
+          <span>Fingerfarben auf der Tastatur</span>
+          <input type="checkbox" id="set-fingers">
+        </label>
+        <label class="row">
+          <span>Fehlerton</span>
+          <input type="checkbox" id="set-sound">
+        </label>
+      </div>
+
+      <h2>Daten</h2>
+      <div class="panel settings">
+        <p class="muted">Alle Daten liegen nur in diesem Browser. Mit einer Sicherung kannst du sie auf einen anderen Rechner oder Browser mitnehmen.</p>
+        <div class="actions">
+          <button id="data-export" class="btn">Sicherung herunterladen</button>
+          <button id="data-import" class="btn">Sicherung laden</button>
+          <input type="file" id="data-import-file" accept="application/json,.json" hidden>
+          <button id="data-reset" class="btn danger">Alle Daten löschen</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>Alle Daten bleiben in deinem Browser. Keine Anmeldung, kein Server.</footer>
+
+  <script src="js/storage.js"></script>
+  <script src="js/keyboard.js"></script>
+  <script src="js/lessons.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>
