@@ -9,3 +9,7 @@ A browser-only ten-finger touch typing trainer (like TIPP10, no login), hosted o
 - Data: everything stays in the browser (localStorage), no backend, no accounts
 
 ## Remembered
+
+### Workflow
+- After every change: commit and push to `main` right away (no asking), so the user can test
+  it live on GitHub Pages (https://finseifert.github.io/tipptrainer/).
